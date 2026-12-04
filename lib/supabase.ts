@@ -28,8 +28,10 @@ export async function readProgress(userid: string): Promise<Progress[]> {
 }
 export async function saveProgress(userid: string, topickey: string, score: number) {
   if (!supabase) {
-    const rows = demoProgress().filter(row => row.topickey !== topickey);
-    localStorage.setItem(key, JSON.stringify([...rows, { userid, topickey, score }]));
+    const saved = demoProgress();
+    const previousScore = saved.find(row => row.topickey === topickey)?.score ?? 0;
+    const rows = saved.filter(row => row.topickey !== topickey);
+    localStorage.setItem(key, JSON.stringify([...rows, { userid, topickey, score: Math.max(previousScore, score) }]));
     return;
   }
   const { error } = await supabase.from('mastery').upsert({ userid, topickey, score }, { onConflict: 'userid,topickey' });

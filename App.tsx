@@ -1,8 +1,8 @@
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { supabase, registerUserInPublicTable, saveProgress as persistProgress } from './lib/supabase';
+import { supabase, registerUserInPublicTable, readProgress, saveProgress as persistProgress } from './lib/supabase';
 import { GameInterface } from './components/GameInterface';
 import { Leaderboard } from './components/Leaderboard';
 import { Dashboard } from './components/Dashboard';
@@ -116,17 +116,45 @@ const GameSession: React.FC = () => {
   const { user } = useAuth();
   const { mode, scenarioId } = useParams();
   const [complete, setComplete] = useState(false);
+  const [startingProgress, setStartingProgress] = useState<number | null>(null);
+  const [progressError, setProgressError] = useState(false);
 
   const scenarioList = mode === 'defense' ? DEFENSE_SCENARIOS : ATTACK_SCENARIOS;
   const scenario = scenarioList.find(s => s.id === scenarioId);
 
+  useEffect(() => {
+    let active = true;
+    setStartingProgress(null);
+    setProgressError(false);
+    setComplete(false);
+    if (user && scenarioId) {
+      readProgress(user.id).then(rows => {
+        if (active) setStartingProgress(rows.find(row => row.topickey === scenarioId)?.score ?? 0);
+      }).catch(() => {
+        if (active) setProgressError(true);
+      });
+    }
+    return () => { active = false; };
+  }, [user?.id, scenarioId]);
+
   const saveProgress = async (progressPercentage: number) => {
-    if (!user || !scenarioId) return;
+    if (!user || !scenarioId || startingProgress === null || progressPercentage <= startingProgress) return;
     try { await persistProgress(user.id, scenarioId, progressPercentage); }
     catch (error) { console.error('Unable to save progress', error); }
   };
 
   if (!scenario) return <div className="p-10 text-white">Scenario Locked.</div>;
+
+  if (progressError) return (
+    <div className="min-h-screen bg-slate-950 text-white p-8">
+      <p className="mb-4">Unable to load saved progress. Please try again.</p>
+      <Link to={`/category/${mode}`} className="text-emerald-400">Return to Operations</Link>
+    </div>
+  );
+
+  if (startingProgress === null) return <div className="min-h-screen bg-slate-950 text-emerald-400 p-8">Loading mission progress...</div>;
+
+  const initialQuestionIndex = startingProgress >= 100 ? 0 : Math.max(0, Math.min(scenario.questions.length - 1, Math.round(startingProgress * scenario.questions.length / 100)));
 
   if (complete) {
     return (
@@ -158,8 +186,10 @@ const GameSession: React.FC = () => {
          <div className="w-10"></div>
        </header>
        <GameInterface 
+         key={scenario.id}
          mode={mode as 'defense' | 'attack'} 
          scenario={scenario} 
+         initialQuestionIndex={initialQuestionIndex}
          onComplete={() => { saveProgress(100); setComplete(true); }}
          onProgress={(p) => saveProgress(p)}
        />

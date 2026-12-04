@@ -7,12 +7,13 @@ import { ArrowUp, ArrowDown, Shield, Activity, Terminal, AlertTriangle, Send, Lo
 interface GameInterfaceProps {
   mode: 'defense' | 'attack';
   scenario: GameScenario;
+  initialQuestionIndex?: number;
   onComplete: (topics: string[]) => void;
   onProgress?: (progress: number) => void;
 }
 
-export const GameInterface: React.FC<GameInterfaceProps> = ({ mode, scenario, onComplete, onProgress }) => {
-  const [currentQIndex, setCurrentQIndex] = useState(0);
+export const GameInterface: React.FC<GameInterfaceProps> = ({ mode, scenario, initialQuestionIndex = 0, onComplete, onProgress }) => {
+  const [currentQIndex, setCurrentQIndex] = useState(initialQuestionIndex);
   const [gameState, setGameState] = useState<GameState>({
     health: 100, // Integrity or Stealth
     resource: 50, // Trust or Intel
