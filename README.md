@@ -2,6 +2,10 @@
 
 HackMate is an academic prototype exploring scenario-based cybersecurity education. Learners work through fictional blue-team and red-team missions, make decisions, receive feedback, and track mission completion. **No real attacks are executed.** Only use the project for education and authorized, simulated environments.
 
+## Live demo
+
+[Open HackMate](https://hackmate-delta-coral.vercel.app) — choose **Initialize System**, then **Enter demo**. No HackMate account or API key is required. The hosted version uses browser-local progress and ungraded practice; live Gemini grading and cloud authentication are not enabled.
+
 ## What it demonstrates
 
 - React + TypeScript interface with scenario selection, interactive question formats and mission feedback.
