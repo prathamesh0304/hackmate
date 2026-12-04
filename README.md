@@ -1,7 +1,5 @@
 # HackMate — Gamified Cybersecurity Learning
 
-> Portfolio source upload is in progress. The following describes the prepared local-demo version; the application source has not yet been committed to this repository.
-
 HackMate is an academic prototype exploring scenario-based cybersecurity education. Learners work through fictional blue-team and red-team missions, make decisions, receive feedback, and track mission completion. **No real attacks are executed.** Only use the project for education and authorized, simulated environments.
 
 ## What it demonstrates
@@ -14,7 +12,7 @@ HackMate is an academic prototype exploring scenario-based cybersecurity educati
 
 This is a student project, not a production cybersecurity platform. Completion data is not a validated measure of expertise. The AI assessment has not been independently validated.
 
-## Run locally (after source upload)
+## Run locally
 
 Prerequisite: Node.js 22+ and npm. An internet connection is needed to install dependencies and load the external styling/fonts used in the original UI.
 
@@ -37,9 +35,9 @@ Copy `.env.example` to `.env.local` and fill only the settings you plan to use. 
 - **Gemini:** set `GEMINI_API_KEY`. The Vite server reads the key on the server, not in the browser bundle. Written responses and question text are sent to Gemini only when enabled. Do not enter personal data, real credentials or confidential information. The local proxy is not a production deployment architecture.
 - **Supabase:** create a new project with `supabase/schema.sql`, enable email/password authentication and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (public anon key only). Supabase Auth manages passwords; profile rows contain only a user ID and codename. Signed-in users can see codenames and completion progress for the optional leaderboard. Use fictional codenames.
 
-Use a fresh database and rotate any previously exposed credentials. The new schema does not migrate or change an existing service.
+Do not reuse the original prototype database: the earlier implementation duplicated raw passwords in its public profile table. If it was used with real accounts, restrict access promptly, rotate exposed credentials, reset affected passwords and arrange proper deletion of stored passwords with the database owner. The new schema is for a fresh database and does not migrate or change an existing service.
 
-## Repository layout (prepared source)
+## Repository layout
 
 ```
 App.tsx                 Routing, authentication, and game sessions

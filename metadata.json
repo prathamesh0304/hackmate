@@ -1,0 +1,5 @@
+{
+  "name": "CyberSec IQ",
+  "description": "A cybersecurity awareness quiz powered by Gemini AI to test and grade your security knowledge.",
+  "requestFramePermissions": []
+}
